@@ -8,6 +8,7 @@ from meteofrance_montagne import (
     MeteoFranceMontagneApiError,
     MeteoFranceMontagneAuthError,
     MeteoFranceMontagneOffSeason,
+    in_massif,
 )
 from meteofrance_montagne.const import BASE_URL
 
@@ -148,3 +149,22 @@ async def test_list_massif(mock_http, api):
 
     ((call,),) = mock_http.requests.values()
     assert call.kwargs["headers"]["apikey"] == TOKEN
+
+
+async def test_list_massif_by_mountain(mock_http, api):
+    """Organize by mountain range the massifs of /liste-massifs, without department."""
+    # Answer of 30/11/2026, with the geometry of Haute-Tarentaise only
+    mock_http.get(f"{BASE_URL}/liste-massifs", body=load_resource("liste_massifs.json"))
+
+    massifs = await api.list_massif()
+    assert {mountain: len(massifs[mountain]) for mountain in massifs} == {
+        "Alpes du Nord": 14,
+        "Alpes du Sud": 9,
+        "Pyrénées": 10,
+        "Corse": 2,
+    }
+    haute_tarentaise = next(
+        massif for massif in massifs["Alpes du Nord"] if massif.code == 6
+    )
+    assert haute_tarentaise.nom == "Haute-Tarentaise"
+    assert in_massif(6.902, 45.547, haute_tarentaise.geometry)

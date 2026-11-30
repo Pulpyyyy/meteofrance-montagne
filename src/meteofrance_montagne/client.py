@@ -28,7 +28,7 @@ class MeteoFranceMontagneApi:
         self.token = token
 
     async def list_massif(self) -> dict[str, list[Massif]]:
-        """Get list of massifs organized by department."""
+        """Get list of massifs organized by department, or by mountain range."""
         response = await self.call_api(f"{BASE_URL}/liste-massifs")
         return organize_by_department(json.loads(response))
 
