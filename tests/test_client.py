@@ -148,3 +148,41 @@ async def test_list_massif(mock_http, api):
 
     ((call,),) = mock_http.requests.values()
     assert call.kwargs["headers"]["apikey"] == TOKEN
+
+
+async def test_list_massif_by_mountain(mock_http, api):
+    """Organize the massifs by mountain range when they have no department."""
+    mock_http.get(
+        f"{BASE_URL}/liste-massifs",
+        payload={
+            "features": [
+                {
+                    "properties": {
+                        "code": 6,
+                        "mountain": "Alpes du Nord",
+                        "title": "Haute-Tarentaise",
+                    },
+                    "geometry": GEOMETRY,
+                },
+                {
+                    "properties": {
+                        "code": 72,
+                        "mountain": "Pyrénées",
+                        "title": "Orlu St-Barthelemy",
+                    },
+                },
+                # Neither department nor mountain range
+                {"properties": {"code": 40, "title": "Cinto-Rotondo"}},
+            ]
+        },
+    )
+
+    massifs = await api.list_massif()
+    assert {
+        mountain: [(massif.nom, massif.code) for massif in mountain_massifs]
+        for mountain, mountain_massifs in massifs.items()
+    } == {
+        "Alpes du Nord": [("Haute-Tarentaise", 6)],
+        "Pyrénées": [("Orlu St-Barthelemy", 72)],
+    }
+    assert massifs["Alpes du Nord"][0].geometry == GEOMETRY

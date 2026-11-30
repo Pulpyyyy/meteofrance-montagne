@@ -29,10 +29,11 @@ async def main() -> None:
     async with aiohttp.ClientSession() as session:
         api = MeteoFranceMontagneApi(session, "your-api-key")
 
-        # Massifs by department, with their geometry
-        departments = await api.list_massif()
+        # Massifs by department (by mountain range when the API gives none),
+        # with their geometry
+        massifs = await api.list_massif()
         haute_tarentaise = next(
-            massif for massif in departments["Savoie"] if massif.code == 6
+            massif for massif in massifs["Alpes du Nord"] if massif.code == 6
         )
 
         bulletin = await api.bulletin(6)

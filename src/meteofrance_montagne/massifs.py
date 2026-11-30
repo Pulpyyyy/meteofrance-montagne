@@ -9,7 +9,11 @@ _LOGGER = logging.getLogger(__name__)
 
 
 def organize_by_department(json_data: dict[str, Any]) -> dict[str, list[Massif]]:
-    """Organize the massifs of /liste-massifs by department."""
+    """Organize the massifs of /liste-massifs by department.
+
+    A massif without department, as the API now returns them, is filed under
+    its mountain range (Alpes du Nord, Pyrénées...).
+    """
     department_map: dict[str, list[Massif]] = {}
 
     for feature in json_data["features"]:
@@ -28,16 +32,22 @@ def organize_by_department(json_data: dict[str, Any]) -> dict[str, list[Massif]]
         )
 
         # Try different key name variants, a massif may be on two departments
-        for dep in (
-            properties.get("Departemen")
-            or properties.get("departement")
-            or properties.get("Departement"),
-            properties.get("Dep2")
-            or properties.get("dep2")
-            or properties.get("Departement2"),
-        ):
-            if dep:
-                department_map.setdefault(dep, []).append(massif)
+        departments = [
+            dep
+            for dep in (
+                properties.get("Departemen")
+                or properties.get("departement")
+                or properties.get("Departement"),
+                properties.get("Dep2")
+                or properties.get("dep2")
+                or properties.get("Departement2"),
+            )
+            if dep
+        ]
+        if not departments and (mountain := properties.get("mountain")):
+            departments = [mountain]
+        for dep in departments:
+            department_map.setdefault(dep, []).append(massif)
 
     return department_map
 
