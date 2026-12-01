@@ -35,6 +35,14 @@ def _int(element: ET.Element | None, name: str) -> int | None:
         return None
 
 
+def _float(element: ET.Element | None, name: str) -> float | None:
+    """Return a float attribute, None when missing or invalid."""
+    try:
+        return float(_attr(element, name))
+    except ValueError:
+        return None
+
+
 def _bool(element: ET.Element | None, name: str) -> bool | None:
     """Return a "true"/"false" attribute, None when missing."""
     return {"true": True, "false": False}.get(_attr(element, name).lower())
@@ -68,6 +76,7 @@ def _neige24h(neige24h: ET.Element) -> NeigeFraicheJour:
         date=_attr(neige24h, "DATE"),
         min=_int(neige24h, "SS24Min"),
         max=_int(neige24h, "SS24Max"),
+        pluie=_float(neige24h, "RR24"),
     )
 
 
