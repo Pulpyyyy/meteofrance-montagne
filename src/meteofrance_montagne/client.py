@@ -18,6 +18,9 @@ from .models import Bulletin, Massif
 
 _LOGGER = logging.getLogger(__name__)
 
+# BRA bulletins are ~100 KB; reject anything unreasonably large before parsing
+_MAX_BULLETIN_XML_SIZE = 1_000_000  # 1 MB
+
 
 class MeteoFranceMontagneApi:
     """Avalanche bulletins of the massifs, behind an API key."""
@@ -37,6 +40,10 @@ class MeteoFranceMontagneApi:
         response = await self.call_api(
             f"{BASE_URL}/massif/BRA?id-massif={massif}&format=xml"
         )
+        if len(response) > _MAX_BULLETIN_XML_SIZE:
+            raise MeteoFranceMontagneApiError(
+                f"Bulletin XML too large: {len(response)} bytes (limit {_MAX_BULLETIN_XML_SIZE})"
+            )
         try:
             xml_doc = ET.fromstring(response)
         except ET.ParseError as e:

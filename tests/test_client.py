@@ -85,6 +85,14 @@ async def test_bulletin_invalid_xml(mock_http, api):
         await api.bulletin(72)
 
 
+async def test_bulletin_too_large(mock_http, api):
+    """Raise an API error on a response that exceeds the size limit."""
+    mock_http.get(BULLETIN_URL, body=b"x" * 1_000_001)
+
+    with pytest.raises(MeteoFranceMontagneApiError, match="too large"):
+        await api.bulletin(72)
+
+
 @pytest.mark.parametrize(
     ("status", "error"),
     [
