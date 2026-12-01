@@ -131,6 +131,8 @@ class NeigeFraicheJour:
     # Centimeters
     min: int | None
     max: int | None
+    # Millimeters of rain (RR24), missing from the spec but sent by the API
+    pluie: float | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
