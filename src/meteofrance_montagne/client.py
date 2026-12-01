@@ -92,9 +92,9 @@ class MeteoFranceMontagneApi:
             async with self.session.get(
                 url, timeout=timeout, headers=headers
             ) as response:
-                if response.status == 401:
+                if response.status in (401, 403):
                     raise MeteoFranceMontagneAuthError(
-                        "Invalid API token (401 Unauthorized)"
+                        f"Invalid API token ({response.status})"
                     )
                 if response.status == 404:
                     # Documented answer for a dataset unavailable outside the season

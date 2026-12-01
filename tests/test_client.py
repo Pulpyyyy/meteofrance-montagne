@@ -89,6 +89,8 @@ async def test_bulletin_invalid_xml(mock_http, api):
     ("status", "error"),
     [
         (401, MeteoFranceMontagneAuthError),
+        # 403 is returned for a valid token with an inactive subscription (code 900908)
+        (403, MeteoFranceMontagneAuthError),
         (404, MeteoFranceMontagneOffSeason),
         (500, MeteoFranceMontagneApiError),
     ],
