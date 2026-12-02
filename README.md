@@ -61,6 +61,7 @@ The data are frozen dataclasses (`Bulletin`, `Massif`, `Observation`…), with F
 |---|---|
 | `MeteoFranceMontagneApiError` | The API cannot be reached or answered an error |
 | `MeteoFranceMontagneAuthError` | The API key was rejected (subclass of `MeteoFranceMontagneApiError`) |
+| `MeteoFranceMontagneSubscriptionError` | The API key is valid but not subscribed to the bulletins API (subclass of `MeteoFranceMontagneAuthError`) |
 | `MeteoFranceMontagneOffSeason` | No bulletin is published for the massif outside the season |
 
 ## Development

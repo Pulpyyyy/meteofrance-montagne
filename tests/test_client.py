@@ -8,6 +8,7 @@ from meteofrance_montagne import (
     MeteoFranceMontagneApiError,
     MeteoFranceMontagneAuthError,
     MeteoFranceMontagneOffSeason,
+    MeteoFranceMontagneSubscriptionError,
     in_massif,
 )
 from meteofrance_montagne.const import BASE_URL
@@ -89,8 +90,7 @@ async def test_bulletin_invalid_xml(mock_http, api):
     ("status", "error"),
     [
         (401, MeteoFranceMontagneAuthError),
-        # 403 is returned for a valid token with an inactive subscription (code 900908)
-        (403, MeteoFranceMontagneAuthError),
+        (403, MeteoFranceMontagneSubscriptionError),
         (404, MeteoFranceMontagneOffSeason),
         (500, MeteoFranceMontagneApiError),
     ],
@@ -170,3 +170,10 @@ async def test_list_massif_by_mountain(mock_http, api):
     )
     assert haute_tarentaise.nom == "Haute-Tarentaise"
     assert in_massif(6.902, 45.547, haute_tarentaise.geometry)
+
+
+def test_subscription_error_is_auth_error():
+    """Keep the subscription error caught as an invalid token by older callers."""
+    assert issubclass(
+        MeteoFranceMontagneSubscriptionError, MeteoFranceMontagneAuthError
+    )
