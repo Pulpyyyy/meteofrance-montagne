@@ -6,6 +6,7 @@ from .exceptions import (
     MeteoFranceMontagneApiError,
     MeteoFranceMontagneAuthError,
     MeteoFranceMontagneOffSeason,
+    MeteoFranceMontagneSubscriptionError,
 )
 from .massifs import in_massif, organize_by_department
 from .models import (
@@ -54,6 +55,7 @@ __all__ = [
     "MeteoFranceMontagneApiError",
     "MeteoFranceMontagneAuthError",
     "MeteoFranceMontagneOffSeason",
+    "MeteoFranceMontagneSubscriptionError",
     "MeteoFranceNivoApi",
     "in_massif",
     "organize_by_department",

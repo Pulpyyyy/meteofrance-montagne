@@ -9,5 +9,9 @@ class MeteoFranceMontagneAuthError(MeteoFranceMontagneApiError):
     """The API token was rejected."""
 
 
+class MeteoFranceMontagneSubscriptionError(MeteoFranceMontagneAuthError):
+    """The API token is not subscribed to the avalanche bulletins API."""
+
+
 class MeteoFranceMontagneOffSeason(Exception):
     """No bulletin is published for the massif outside the season."""

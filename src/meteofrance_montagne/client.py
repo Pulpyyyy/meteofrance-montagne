@@ -12,6 +12,7 @@ from .exceptions import (
     MeteoFranceMontagneApiError,
     MeteoFranceMontagneAuthError,
     MeteoFranceMontagneOffSeason,
+    MeteoFranceMontagneSubscriptionError,
 )
 from .massifs import organize_by_department
 from .models import Bulletin, Massif
@@ -95,6 +96,11 @@ class MeteoFranceMontagneApi:
                 if response.status == 401:
                     raise MeteoFranceMontagneAuthError(
                         "Invalid API token (401 Unauthorized)"
+                    )
+                if response.status == 403:
+                    # Valid token without subscription to the API (code 900908)
+                    raise MeteoFranceMontagneSubscriptionError(
+                        "API token not subscribed to the bulletins (403 Forbidden)"
                     )
                 if response.status == 404:
                     # Documented answer for a dataset unavailable outside the season
