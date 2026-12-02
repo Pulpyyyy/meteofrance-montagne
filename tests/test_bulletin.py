@@ -152,6 +152,15 @@ def test_parse_neige_fraiche(bulletin):
     )
 
 
+def test_parse_neige_fraiche_pluie(bulletin):
+    """Parse the rain of the fresh snow measures, None when empty or missing."""
+    mesures = parse(load_resource("bulletin_2026.xml")).neige_fraiche.mesures
+    assert [mesure.pluie for mesure in mesures] == [0, 0, 2, 0, None, None]
+
+    # Bulletins before 2026 have no RR24
+    assert {mesure.pluie for mesure in bulletin.neige_fraiche.mesures} == {None}
+
+
 def test_parse_meteo(bulletin):
     """Parse the weather forecast and its history."""
     meteo = bulletin.meteo
