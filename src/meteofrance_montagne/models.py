@@ -125,13 +125,13 @@ class Enneigement:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class NeigeFraicheJour:
-    """Fresh snow over 24h, from 06 UTC on its date."""
+    """Fresh snow over the 24h up to 06 UTC on its date."""
 
     date: str
     # Centimeters
     min: int | None
     max: int | None
-    # Millimeters of rain (RR24), missing from the spec but sent by the API
+    # Millimeters of rain (RR24, "Pluie" in the PDF), missing from the spec
     pluie: float | None = None
 
 

@@ -152,23 +152,13 @@ def test_parse_neige_fraiche(bulletin):
     )
 
 
-def test_parse_neige_fraiche_pluie():
-    """Parse the rain of the fresh snow measures, None when missing or empty."""
-    xml = (
-        load_resource("sample_bulletin.xml")
-        .replace(
-            b'DATE="2025-11-20T00:00:00" SS24Min="20" SS24Max="40"/>',
-            b'DATE="2025-11-20T00:00:00" SS24Min="20" SS24Max="40" RR24="4.2"/>',
-        )
-        .replace(
-            b'DATE="2025-11-21T00:00:00" SS24Min="20" SS24Max="30"/>',
-            b'DATE="2025-11-21T00:00:00" SS24Min="20" SS24Max="30" RR24=""/>',
-        )
-    )
-    mesures = parse(xml).neige_fraiche.mesures
-    assert mesures[3].pluie == pytest.approx(4.2)
-    assert mesures[4].pluie is None
-    assert mesures[0].pluie is None
+def test_parse_neige_fraiche_pluie(bulletin):
+    """Parse the rain of the fresh snow measures, None when empty or missing."""
+    mesures = parse(load_resource("bulletin_2026.xml")).neige_fraiche.mesures
+    assert [mesure.pluie for mesure in mesures] == [0, 0, 2, 0, None, None]
+
+    # Bulletins before 2026 have no RR24
+    assert {mesure.pluie for mesure in bulletin.neige_fraiche.mesures} == {None}
 
 
 def test_parse_meteo(bulletin):
